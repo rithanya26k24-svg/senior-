@@ -1,5 +1,6 @@
 import '../../../core/models/user.dart';
 import '../../../core/services/auth_service.dart';
+import '../../../core/services/role_session_service.dart';
 
 class LocalAuthenticationService implements AuthService {
   LocalAuthenticationService._();
@@ -44,6 +45,7 @@ class LocalAuthenticationService implements AuthService {
       role: _roles[normalizedEmail] ?? UserRole.seniorCitizen,
     );
     _currentUser = user;
+    await RoleSessionService.instance.saveSession(user);
     return user;
   }
 
@@ -74,12 +76,14 @@ class LocalAuthenticationService implements AuthService {
     _displayNames[user.email] = user.name;
     _roles[user.email] = user.role;
     _currentUser = user;
+    await RoleSessionService.instance.saveSession(user);
     return user;
   }
 
   @override
   Future<void> signOut() async {
     _currentUser = null;
+    await RoleSessionService.instance.clear();
   }
 
   @override

@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:senior_sync/core/models/user.dart';
 import 'package:senior_sync/features/authentication/data/auth_validators.dart';
 import 'package:senior_sync/features/authentication/data/authentication_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+
   group('AuthValidators', () {
     test('accepts valid name, email, mobile, and password', () {
       expect(AuthValidators.requiredName('Alex Morgan'), isNull);

@@ -5,6 +5,11 @@ abstract final class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String resetPassword = '/reset-password';
   static const String dashboard = '/';
+  static const String seniorHome = '/senior/home';
+  static const String organizerDashboard = '/organizer/dashboard';
+  static const String manageEvents = '/organizer/events';
+  static const String attendees = '/organizer/attendees';
+  static const String announcements = '/organizer/announcements';
   static const String events = '/events';
   static const String calendar = '/calendar';
   static const String attendance = '/attendance';
