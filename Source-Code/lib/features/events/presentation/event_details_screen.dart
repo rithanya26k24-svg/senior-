@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_status_message.dart';
+import '../../../core/services/role_session_service.dart';
+import '../../attendance/data/attendance_record.dart';
+import '../../attendance/data/attendance_service.dart';
 import '../data/event_model.dart';
 import '../data/event_service.dart';
 
@@ -21,36 +24,74 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
   bool _loadingAction = false;
   String? _message;
   AppStatusType _messageType = AppStatusType.success;
+  AttendanceRecord? _attendanceRecord;
 
   @override
   void initState() {
     super.initState();
     _eventFuture = LocalEventService.instance.getEventById(widget.eventId);
+    _loadAttendance();
+  }
+
+  Future<void> _loadAttendance() async {
+    final String userId = RoleSessionService.instance.userId ??
+        RoleSessionService.instance.email ??
+        'demo-senior';
+    final AttendanceRecord? record =
+        await LocalAttendanceService.instance.getAttendance(
+      eventId: widget.eventId,
+      userId: userId,
+    );
+    if (mounted) {
+      setState(() {
+        _attendanceRecord = record;
+      });
+    }
   }
 
   void _reload() {
     setState(() {
       _eventFuture = LocalEventService.instance.getEventById(widget.eventId);
     });
+    _loadAttendance();
   }
 
-  Future<void> _joinEvent() async {
+  Future<void> _setResponse(AttendanceResponse response) async {
     setState(() {
       _loadingAction = true;
       _message = null;
     });
     try {
-      await LocalEventService.instance.joinEvent(widget.eventId);
+      final String userId = RoleSessionService.instance.userId ??
+          RoleSessionService.instance.email ??
+          'demo-senior';
+      await LocalAttendanceService.instance.setResponse(
+        eventId: widget.eventId,
+        userId: userId,
+        response: response,
+      );
       if (!mounted) return;
       setState(() {
-        _message = 'Attendance registered successfully.';
-        _messageType = AppStatusType.success;
+        _message = response == AttendanceResponse.going
+            ? 'Response saved: Going.'
+            : response == AttendanceResponse.maybe
+                ? 'Response saved: Maybe.'
+                : 'Response saved: Not Going.';
+        _messageType = response == AttendanceResponse.notGoing
+            ? AppStatusType.warning
+            : AppStatusType.success;
       });
       _reload();
+    } on StateError catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _message = error.message.toString();
+        _messageType = AppStatusType.error;
+      });
     } on Exception {
       if (!mounted) return;
       setState(() {
-        _message = 'Could not register attendance.';
+        _message = 'Could not update attendance.';
         _messageType = AppStatusType.error;
       });
     } finally {
@@ -62,13 +103,19 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     }
   }
 
-  Future<void> _leaveEvent() async {
+  Future<void> _cancelResponse() async {
     setState(() {
       _loadingAction = true;
       _message = null;
     });
     try {
-      await LocalEventService.instance.leaveEvent(widget.eventId);
+      final String userId = RoleSessionService.instance.userId ??
+          RoleSessionService.instance.email ??
+          'demo-senior';
+      await LocalAttendanceService.instance.cancelRegistration(
+        eventId: widget.eventId,
+        userId: userId,
+      );
       if (!mounted) return;
       setState(() {
         _message = 'You have cancelled your attendance.';
@@ -215,14 +262,10 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
             );
           }
 
-          final bool canJoin = event.status ==
-                  EventAvailabilityStatus.available &&
-              event.attendanceStatus == EventAttendanceStatus.notRegistered &&
-              event.registeredCount < event.capacity &&
-              !event.registrationDeadline.isBefore(DateTime.now());
-          final bool canLeave =
+          final bool registrationOpen =
               event.status == EventAvailabilityStatus.available &&
-                  event.attendanceStatus == EventAttendanceStatus.confirmed;
+                  event.registeredCount < event.capacity &&
+                  !event.registrationDeadline.isBefore(DateTime.now());
 
           return RefreshIndicator(
             onRefresh: () async => _reload(),
@@ -338,32 +381,60 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ],
                 ),
                 const SizedBox(height: 24),
-                if (canJoin)
-                  FilledButton(
-                    onPressed: _loadingAction ? null : _joinEvent,
-                    child: _loadingAction
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 3,
-                            ),
-                          )
-                        : const Text('Register attendance'),
-                  )
-                else if (canLeave)
-                  OutlinedButton(
-                    onPressed: _loadingAction ? null : _leaveEvent,
-                    child: _loadingAction
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 3,
-                            ),
-                          )
-                        : const Text('Cancel attendance'),
+                if (registrationOpen) ...<Widget>[
+                  const Text(
+                    'Your response',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: _loadingAction
+                              ? null
+                              : () => _setResponse(
+                                    AttendanceResponse.going,
+                                  ),
+                          child: const Text('Going'),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: _loadingAction
+                              ? null
+                              : () => _setResponse(
+                                    AttendanceResponse.maybe,
+                                  ),
+                          child: const Text('Maybe'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: _loadingAction
+                          ? null
+                          : () => _setResponse(
+                                AttendanceResponse.notGoing,
+                              ),
+                      child: const Text('Not Going'),
+                    ),
+                  ),
+                  if (_attendanceRecord != null) ...<Widget>[
+                    const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: _loadingAction ? null : _cancelResponse,
+                      child: const Text('Cancel registration'),
+                    ),
+                  ],
+                ],
               ],
             ),
           );

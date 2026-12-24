@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/services/role_session_service.dart';
+import '../../attendance/data/attendance_record.dart';
+import '../../attendance/data/attendance_service.dart';
 import 'dashboard_models.dart';
 
 abstract interface class DashboardService {
@@ -168,6 +171,14 @@ class LocalDashboardService implements DashboardService {
             : event;
       }).toList(),
     );
+    final String userId = RoleSessionService.instance.userId ??
+        RoleSessionService.instance.email ??
+        'demo-senior';
+    await LocalAttendanceService.instance.setResponse(
+      eventId: eventId,
+      userId: userId,
+      response: AttendanceResponse.going,
+    );
   }
 
   @override
@@ -175,6 +186,14 @@ class LocalDashboardService implements DashboardService {
     final List<DashboardEvent> events = await _readEvents();
     await _writeEvents(
       events.where((DashboardEvent event) => event.id != eventId).toList(),
+    );
+    final String userId = RoleSessionService.instance.userId ??
+        RoleSessionService.instance.email ??
+        'demo-senior';
+    await LocalAttendanceService.instance.setResponse(
+      eventId: eventId,
+      userId: userId,
+      response: AttendanceResponse.notGoing,
     );
   }
 

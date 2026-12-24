@@ -10,16 +10,19 @@ class RoleSessionService {
   static const String _roleKey = 'senior_sync_role';
   static const String _emailKey = 'senior_sync_session_email';
   static const String _nameKey = 'senior_sync_session_name';
+  static const String _userIdKey = 'senior_sync_session_user_id';
   static const String _selectedIndexKey = 'senior_sync_selected_navigation';
 
   UserRole? _role;
   String? _email;
   String? _name;
+  String? _userId;
   int _selectedIndex = 0;
 
   UserRole? get role => _role;
   String? get email => _email;
   String? get name => _name;
+  String? get userId => _userId;
   int get selectedIndex => _selectedIndex;
 
   Future<void> initialize() async {
@@ -34,6 +37,7 @@ class RoleSessionService {
     }
     _email = preferences.getString(_emailKey);
     _name = preferences.getString(_nameKey);
+    _userId = preferences.getString(_userIdKey);
     _selectedIndex = preferences.getInt(_selectedIndexKey) ?? 0;
   }
 
@@ -42,9 +46,11 @@ class RoleSessionService {
     await preferences.setString(_roleKey, user.role.name);
     await preferences.setString(_emailKey, user.email);
     await preferences.setString(_nameKey, user.name);
+    await preferences.setString(_userIdKey, user.id);
     _role = user.role;
     _email = user.email;
     _name = user.name;
+    _userId = user.id;
   }
 
   Future<void> saveSelectedIndex(int index) async {
@@ -58,10 +64,12 @@ class RoleSessionService {
     await preferences.remove(_roleKey);
     await preferences.remove(_emailKey);
     await preferences.remove(_nameKey);
+    await preferences.remove(_userIdKey);
     await preferences.remove(_selectedIndexKey);
     _role = null;
     _email = null;
     _name = null;
+    _userId = null;
     _selectedIndex = 0;
   }
 
