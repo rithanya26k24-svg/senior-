@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/services/role_session_service.dart';
+import '../../notifications/data/notification_item.dart';
+import '../../notifications/data/notification_service.dart';
 import 'event_model.dart';
 
 abstract interface class EventService {
@@ -238,6 +241,17 @@ class LocalEventService implements EventService {
   Future<SeniorSyncEvent> createEvent(SeniorSyncEvent event) async {
     final List<SeniorSyncEvent> events = await _readEvents();
     await _writeEvents(<SeniorSyncEvent>[event, ...events]);
+    await RoleSessionService.instance.initialize();
+    final String userId = RoleSessionService.instance.userId ??
+        RoleSessionService.instance.email ??
+        'demo-senior';
+    await LocalNotificationService.instance.addNotification(
+      userId: userId,
+      title: 'New event: ${event.title}',
+      message: 'A new event has been added to the calendar.',
+      type: NotificationType.newEvent,
+      eventId: event.id,
+    );
     return event;
   }
 
@@ -257,6 +271,39 @@ class LocalEventService implements EventService {
       throw StateError('Event not found.');
     }
     await _writeEvents(updated);
+    await RoleSessionService.instance.initialize();
+    final String userId = RoleSessionService.instance.userId ??
+        RoleSessionService.instance.email ??
+        'demo-senior';
+    SeniorSyncEvent? previous;
+    for (final SeniorSyncEvent item in events) {
+      if (item.id == event.id) {
+        previous = item;
+        break;
+      }
+    }
+    NotificationType notificationType = NotificationType.eventUpdate;
+    String notificationMessage = '${event.title} has been updated.';
+    if (previous != null &&
+        previous.status != EventAvailabilityStatus.cancelled &&
+        event.status == EventAvailabilityStatus.cancelled) {
+      notificationType = NotificationType.cancellation;
+      notificationMessage = '${event.title} has been cancelled.';
+    } else if (previous != null &&
+        (previous.address != event.address ||
+            previous.venue != event.venue ||
+            previous.landmark != event.landmark)) {
+      notificationType = NotificationType.venueChange;
+      notificationMessage =
+          'The venue information for ${event.title} has changed.';
+    }
+    await LocalNotificationService.instance.addNotification(
+      userId: userId,
+      title: event.title,
+      message: notificationMessage,
+      type: notificationType,
+      eventId: event.id,
+    );
     return event;
   }
 
@@ -266,5 +313,16 @@ class LocalEventService implements EventService {
     final List<SeniorSyncEvent> remaining =
         events.where((SeniorSyncEvent event) => event.id != eventId).toList();
     await _writeEvents(remaining);
+    await RoleSessionService.instance.initialize();
+    final String userId = RoleSessionService.instance.userId ??
+        RoleSessionService.instance.email ??
+        'demo-senior';
+    await LocalNotificationService.instance.addNotification(
+      userId: userId,
+      title: 'Event removed',
+      message: 'An event was removed from the calendar.',
+      type: NotificationType.cancellation,
+      eventId: eventId,
+    );
   }
 }

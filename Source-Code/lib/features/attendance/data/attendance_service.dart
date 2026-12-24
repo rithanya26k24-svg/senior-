@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../events/data/event_service.dart';
+import '../../notifications/data/notification_item.dart';
+import '../../notifications/data/notification_service.dart';
 import 'attendance_record.dart';
 
 abstract interface class AttendanceService {
@@ -140,6 +142,13 @@ class LocalAttendanceService implements AttendanceService {
 
     if (response == AttendanceResponse.going) {
       await LocalEventService.instance.joinEvent(eventId);
+      await LocalNotificationService.instance.addNotification(
+        userId: userId,
+        title: 'Attendance confirmed',
+        message: 'Your Going response was saved.',
+        type: NotificationType.attendanceConfirmed,
+        eventId: eventId,
+      );
     } else if (response == AttendanceResponse.notGoing) {
       await LocalEventService.instance.leaveEvent(eventId);
     }
