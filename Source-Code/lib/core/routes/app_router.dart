@@ -8,6 +8,7 @@ import '../../features/help_support/presentation/help_support_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/reminders/presentation/reminders_screen.dart';
 import '../../features/events/presentation/event_details_screen.dart';
 import 'role_navigation_shell.dart';
 import '../models/user.dart';
@@ -83,6 +84,9 @@ abstract final class AppRouter {
         break;
       case AppRoutes.helpSupport:
         page = const HelpSupportScreen();
+        break;
+      case AppRoutes.reminders:
+        page = const RemindersScreen();
         break;
       case AppRoutes.dashboard:
         page = const RoleNavigationShell();

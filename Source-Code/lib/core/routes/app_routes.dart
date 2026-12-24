@@ -19,4 +19,5 @@ abstract final class AppRoutes {
   static const String profile = '/profile';
   static const String settings = '/settings';
   static const String helpSupport = '/help-support';
+  static const String reminders = '/reminders';
 }

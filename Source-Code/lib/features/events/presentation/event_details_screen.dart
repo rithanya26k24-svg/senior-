@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/widgets/app_status_message.dart';
+import '../../../core/routes/app_routes.dart';
 import '../../../core/services/role_session_service.dart';
 import '../../attendance/data/attendance_record.dart';
 import '../../attendance/data/attendance_service.dart';
@@ -435,6 +436,15 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     ),
                   ],
                 ],
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pushNamed(
+                    context,
+                    AppRoutes.reminders,
+                  ),
+                  icon: const Icon(Icons.notifications_active),
+                  label: const Text('Manage reminders'),
+                ),
               ],
             ),
           );

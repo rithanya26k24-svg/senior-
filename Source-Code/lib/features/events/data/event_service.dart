@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/role_session_service.dart';
 import '../../notifications/data/notification_item.dart';
 import '../../notifications/data/notification_service.dart';
+import '../../reminders/data/reminder_service.dart';
 import 'event_model.dart';
 
 abstract interface class EventService {
@@ -271,6 +272,7 @@ class LocalEventService implements EventService {
       throw StateError('Event not found.');
     }
     await _writeEvents(updated);
+    await LocalReminderService.instance.rescheduleAfterEventChange(event);
     await RoleSessionService.instance.initialize();
     final String userId = RoleSessionService.instance.userId ??
         RoleSessionService.instance.email ??
@@ -310,6 +312,7 @@ class LocalEventService implements EventService {
   @override
   Future<void> deleteEvent(String eventId) async {
     final List<SeniorSyncEvent> events = await _readEvents();
+    await LocalReminderService.instance.cancelRemindersForEvent(eventId);
     final List<SeniorSyncEvent> remaining =
         events.where((SeniorSyncEvent event) => event.id != eventId).toList();
     await _writeEvents(remaining);

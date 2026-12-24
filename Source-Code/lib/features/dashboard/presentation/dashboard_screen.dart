@@ -110,6 +110,7 @@ class _QuickActions extends StatelessWidget {
     required this.onCalendar,
     required this.onNotifications,
     required this.onProfile,
+    required this.onReminders,
   });
 
   final bool wide;
@@ -117,6 +118,7 @@ class _QuickActions extends StatelessWidget {
   final VoidCallback onCalendar;
   final VoidCallback onNotifications;
   final VoidCallback onProfile;
+  final VoidCallback onReminders;
 
   @override
   Widget build(BuildContext context) {
@@ -125,6 +127,7 @@ class _QuickActions extends StatelessWidget {
       _QuickAction('Calendar', Icons.calendar_month, onCalendar),
       _QuickAction('Notifications', Icons.notifications, onNotifications),
       _QuickAction('Profile', Icons.person, onProfile),
+      _QuickAction('Reminders', Icons.alarm, onReminders),
     ];
 
     return Column(
@@ -140,7 +143,7 @@ class _QuickActions extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           itemCount: actions.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: wide ? 4 : 2,
+            crossAxisCount: wide ? 5 : 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
             childAspectRatio: wide ? 1.2 : 1.05,
@@ -582,6 +585,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         onProfile: () =>
                             Navigator.pushNamed(context, AppRoutes.profile),
+                        onReminders: () =>
+                            Navigator.pushNamed(context, AppRoutes.reminders),
                       ),
                       const SizedBox(height: 24),
                       if (data.todayEvents.isNotEmpty)
