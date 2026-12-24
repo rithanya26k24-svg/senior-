@@ -8,6 +8,7 @@ import '../../features/help_support/presentation/help_support_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/events/presentation/event_details_screen.dart';
 import 'role_navigation_shell.dart';
 import '../models/user.dart';
 import '../services/role_permissions.dart';
@@ -40,6 +41,11 @@ abstract final class AppRouter {
         } else {
           page = const AccessDeniedScreen();
         }
+        break;
+      case AppRoutes.eventDetails:
+        final Object? argument = settings.arguments;
+        final String eventId = argument is String ? argument : '';
+        page = EventDetailsScreen(eventId: eventId);
         break;
       case AppRoutes.calendar:
         if (_canAccess(settings.name)) {

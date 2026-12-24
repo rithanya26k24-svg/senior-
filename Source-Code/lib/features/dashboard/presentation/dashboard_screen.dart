@@ -226,6 +226,11 @@ class _EventList extends StatelessWidget {
               trailing: event.status == DashboardEventStatus.confirmed
                   ? const Icon(Icons.check_circle, color: Colors.green)
                   : const Icon(Icons.pending, color: Colors.orange),
+              onTap: () => Navigator.pushNamed(
+                context,
+                AppRoutes.eventDetails,
+                arguments: event.id,
+              ),
             ),
           ),
         );

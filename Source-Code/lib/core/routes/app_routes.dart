@@ -11,6 +11,7 @@ abstract final class AppRoutes {
   static const String attendees = '/organizer/attendees';
   static const String announcements = '/organizer/announcements';
   static const String events = '/events';
+  static const String eventDetails = '/event-details';
   static const String calendar = '/calendar';
   static const String attendance = '/attendance';
   static const String notifications = '/notifications';
