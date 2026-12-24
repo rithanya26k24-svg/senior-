@@ -10,6 +10,9 @@ abstract interface class EventService {
   Future<void> joinEvent(String eventId);
   Future<void> leaveEvent(String eventId);
   Future<void> markAttended(String eventId);
+  Future<SeniorSyncEvent> createEvent(SeniorSyncEvent event);
+  Future<SeniorSyncEvent> updateEvent(SeniorSyncEvent event);
+  Future<void> deleteEvent(String eventId);
 }
 
 class LocalEventService implements EventService {
@@ -229,5 +232,39 @@ class LocalEventService implements EventService {
             : event;
       }).toList(),
     );
+  }
+
+  @override
+  Future<SeniorSyncEvent> createEvent(SeniorSyncEvent event) async {
+    final List<SeniorSyncEvent> events = await _readEvents();
+    await _writeEvents(<SeniorSyncEvent>[event, ...events]);
+    return event;
+  }
+
+  @override
+  Future<SeniorSyncEvent> updateEvent(SeniorSyncEvent event) async {
+    final List<SeniorSyncEvent> events = await _readEvents();
+    bool found = false;
+    final List<SeniorSyncEvent> updated =
+        events.map((SeniorSyncEvent existing) {
+      if (existing.id == event.id) {
+        found = true;
+        return event;
+      }
+      return existing;
+    }).toList();
+    if (!found) {
+      throw StateError('Event not found.');
+    }
+    await _writeEvents(updated);
+    return event;
+  }
+
+  @override
+  Future<void> deleteEvent(String eventId) async {
+    final List<SeniorSyncEvent> events = await _readEvents();
+    final List<SeniorSyncEvent> remaining =
+        events.where((SeniorSyncEvent event) => event.id != eventId).toList();
+    await _writeEvents(remaining);
   }
 }
